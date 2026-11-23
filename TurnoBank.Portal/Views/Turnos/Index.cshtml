@@ -1,0 +1,65 @@
+﻿@using TurnoBank.Application.Models
+@using TurnoBank.Domain.Enums
+@model List<MiTurnoDto>
+@{
+    ViewData["Title"] = "Mis turnos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Mis turnos activos</h1>
+    <a class="btn btn-primary" asp-action="Nuevo">Solicitar turno</a>
+</div>
+
+@if (TempData["ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No tienes turnos activos.</div>
+}
+
+<div class="row g-3">
+    @foreach (var t in Model)
+    {
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold">@t.Numero</div>
+                    <div>@t.Servicio &middot; @t.Sucursal</div>
+                    <div class="text-muted small">Solicitado: @t.FechaCreacion.ToString("dd/MM/yyyy hh:mm tt")</div>
+
+                    @if (t.Estado == EstadoTurno.EnEspera)
+                    {
+                        <div class="mt-3 fs-5">Personas delante de ti: <strong>@t.PersonasDelante</strong></div>
+                        <form asp-action="Cancelar" asp-route-id="@t.Id" method="post" class="mt-3"
+                              onsubmit="return confirm('¿Cancelar el turno @t.Numero?');">
+                            <button class="btn btn-outline-danger btn-sm">Cancelar turno</button>
+                        </form>
+                    }
+                    else if (t.Estado == EstadoTurno.Llamado)
+                    {
+                        <div class="alert alert-warning mt-3 mb-0">
+                            Es tu turno. Diríjete a <strong>@(t.Ventanilla ?? "la ventanilla")</strong>.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success mt-3 mb-0">En atención en @(t.Ventanilla ?? "ventanilla")</div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<a class="btn btn-link mt-3" asp-action="Historial">Ver historial</a>
+
+@section Scripts {
+    <script>setTimeout(function() { location.reload(); }, 15000);</script>
+}

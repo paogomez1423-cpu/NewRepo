@@ -1,13 +1,20 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using TurnoBank.Application.Interfaces;
 using TurnoBank.Domain.Entities;
 
 namespace TurnoBank.Infrastructure.Data;
 
-public class TurnoBankDbContext : IdentityDbContext<ApplicationUser>
+public class TurnoBankDbContext : IdentityDbContext<ApplicationUser>, IAppDbContext
 {
     public TurnoBankDbContext(DbContextOptions<TurnoBankDbContext> options)
         : base(options) { }
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default)
+        => Database.BeginTransactionAsync(ct);
+
+    public void LimpiarCambios() => ChangeTracker.Clear();
 
     public DbSet<Sucursal> Sucursales => Set<Sucursal>();
     public DbSet<Servicio> Servicios => Set<Servicio>();

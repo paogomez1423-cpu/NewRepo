@@ -1,0 +1,33 @@
+﻿@using TurnoBank.Application.Models
+@model List<ServicioDto>
+@{
+    ViewData["Title"] = "Servicios";
+    var sucursal = (SucursalDto)ViewBag.Sucursal;
+}
+
+<h1 class="h3 mb-3">@sucursal.Nombre: ¿qué servicio necesitas?</h1>
+
+@if (TempData["error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row g-3">
+    @foreach (var s in Model)
+    {
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">@s.Nombre</h2>
+                    <p class="text-muted">Tiempo estimado: @s.DuracionEstimadaMinutos min</p>
+                    <form asp-action="Solicitar" method="post">
+                        <input type="hidden" name="sucursalId" value="@sucursal.Id" />
+                        <input type="hidden" name="servicioId" value="@s.Id" />
+                        <button class="btn btn-primary">Solicitar turno</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<a class="btn btn-link mt-3" asp-action="Nuevo">&larr; Cambiar sucursal</a>

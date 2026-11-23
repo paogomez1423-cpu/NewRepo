@@ -1,0 +1,110 @@
+﻿@using TurnoBank.Application.Models
+@using TurnoBank.Domain.Enums
+@model PanelVentanillaDto
+@{
+    ViewData["Title"] = Model.Ventanilla;
+    var t = Model.TurnoActual;
+    string Tipo(PrioridadTurno p) => p switch
+    {
+        PrioridadTurno.Alta => "Prioritario",
+        PrioridadTurno.Preferencial => "Preferencial",
+        _ => "Normal"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@Model.Ventanilla</h1>
+        <span class="text-muted">@Model.Sucursal</span>
+    </div>
+    <div class="text-end">
+        <div>@(Model.Empleado ?? "Sin empleado asignado")</div>
+        <span class="badge @(Model.EmpleadoDisponible ? "bg-success" : "bg-secondary")">
+            @(Model.EmpleadoDisponible ? "Disponible" : "No disponible")
+        </span>
+    </div>
+</div>
+
+@if (TempData["ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body text-center">
+        @if (t is null)
+        {
+            <p class="text-muted fs-5 mb-3">Sin turno en curso</p>
+            <form asp-action="Accion" asp-route-id="@Model.VentanillaId" method="post">
+                <input type="hidden" name="accion" value="llamar" />
+                <button class="btn btn-primary btn-lg" disabled="@(!Model.EmpleadoDisponible || Model.TotalEnEspera == 0)">
+                    Llamar siguiente (@Model.TotalEnEspera en espera)
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="text-muted">@(t.Estado == EstadoTurno.Llamado ? "Llamado" : "En atención")</div>
+            <div class="display-1 fw-bold">@t.Numero</div>
+            <div class="fs-5">@t.Servicio &middot; @Tipo(t.Prioridad)</div>
+            @if (t.Estado == EstadoTurno.Llamado)
+            {
+                <div class="text-muted">Llamados: @t.Llamados</div>
+            }
+
+            <div class="d-flex gap-2 justify-content-center flex-wrap mt-3">
+                @if (t.Estado == EstadoTurno.Llamado)
+                {
+                    <form asp-action="Accion" asp-route-id="@Model.VentanillaId" method="post">
+                        <input type="hidden" name="accion" value="iniciar" />
+                        <button class="btn btn-success btn-lg">Iniciar atención</button>
+                    </form>
+                    <form asp-action="Accion" asp-route-id="@Model.VentanillaId" method="post">
+                        <input type="hidden" name="accion" value="repetir" />
+                        <button class="btn btn-outline-primary btn-lg">Volver a llamar</button>
+                    </form>
+                    <form asp-action="Accion" asp-route-id="@Model.VentanillaId" method="post">
+                        <input type="hidden" name="accion" value="ausente" />
+                        <button class="btn btn-outline-danger btn-lg">Marcar ausente</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Accion" asp-route-id="@Model.VentanillaId" method="post">
+                        <input type="hidden" name="accion" value="finalizar" />
+                        <button class="btn btn-success btn-lg">Finalizar atención</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<h2 class="h5">Próximos turnos (@Model.TotalEnEspera en espera)</h2>
+<table class="table">
+    <thead><tr><th>Turno</th><th>Servicio</th><th>Tipo</th><th>Llegada</th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.Proximos)
+        {
+            <tr>
+                <td>@p.Numero</td>
+                <td>@p.Servicio</td>
+                <td>@Tipo(p.Prioridad)</td>
+                <td>@p.FechaCreacion.ToLocalTime().ToString("hh:mm tt")</td>
+            </tr>
+        }
+        @if (!Model.Proximos.Any())
+        {
+            <tr><td colspan="4" class="text-muted">No hay turnos en espera para esta ventanilla.</td></tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Ventanillas" asp-route-sucursalId="@Model.SucursalId">&larr; Cambiar ventanilla</a>
+
+@section Scripts {
+    <script>setTimeout(function() { location.reload(); }, 15000);</script>
+}

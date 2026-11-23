@@ -1,0 +1,22 @@
+﻿@using TurnoBank.Application.Models
+@model List<SucursalDto>
+@{
+    ViewData["Title"] = "Sucursal";
+}
+
+<h1 class="kiosko-titulo">Bienvenido. Seleccione su sucursal</h1>
+
+<div class="kiosko-grid">
+    @foreach (var s in Model)
+    {
+        <a class="kiosko-boton" asp-action="Servicios" asp-route-sucursalId="@s.Id">
+            <span class="kiosko-boton-titulo">@s.Nombre</span>
+            <span class="kiosko-boton-detalle">@s.Direccion</span>
+        </a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="kiosko-aviso">No hay sucursales disponibles.</p>
+}

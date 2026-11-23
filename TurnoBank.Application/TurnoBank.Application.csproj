@@ -10,4 +10,8 @@
     <ProjectReference Include="..\TurnoBank.Domain\TurnoBank.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.*" />
+  </ItemGroup>
+
 </Project>

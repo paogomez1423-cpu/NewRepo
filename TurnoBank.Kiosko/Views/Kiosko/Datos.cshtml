@@ -1,0 +1,41 @@
+﻿@model TurnoBank.Kiosko.Models.DatosViewModel
+@{
+    ViewData["Title"] = "Sus datos";
+}
+
+<h1 class="kiosko-titulo">@Model.ServicioNombre<br /><small>@Model.SucursalNombre</small></h1>
+
+<form asp-action="Solicitar" method="post" class="kiosko-form">
+    <input type="hidden" asp-for="SucursalId" />
+    <input type="hidden" asp-for="ServicioId" />
+    <input type="hidden" asp-for="SucursalNombre" />
+    <input type="hidden" asp-for="ServicioNombre" />
+
+    <div asp-validation-summary="All" class="kiosko-error"></div>
+
+    <label class="kiosko-etiqueta">Cédula (opcional)</label>
+    <input asp-for="Cedula" class="kiosko-input" inputmode="numeric" autocomplete="off" />
+
+    <label class="kiosko-etiqueta">Teléfono (opcional)</label>
+    <input asp-for="Telefono" class="kiosko-input" inputmode="tel" autocomplete="off" />
+
+    <label class="kiosko-etiqueta">Tipo de atención</label>
+    <div class="kiosko-opciones">
+        <label class="kiosko-opcion">
+            <input type="radio" asp-for="Prioridad" value="Normal" />
+            <span>Atención normal</span>
+        </label>
+        <label class="kiosko-opcion">
+            <input type="radio" asp-for="Prioridad" value="Alta" />
+            <span>Adulto mayor, embarazada o discapacidad</span>
+        </label>
+        <label class="kiosko-opcion">
+            <input type="radio" asp-for="Prioridad" value="Preferencial" />
+            <span>Cliente preferencial</span>
+        </label>
+    </div>
+
+    <button type="submit" class="kiosko-accion">Obtener mi turno</button>
+</form>
+
+<a class="kiosko-volver" asp-action="Servicios" asp-route-sucursalId="@Model.SucursalId">&larr; Volver a servicios</a>

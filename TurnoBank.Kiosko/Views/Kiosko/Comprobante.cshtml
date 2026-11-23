@@ -1,0 +1,36 @@
+﻿@using TurnoBank.Application.Models
+@using TurnoBank.Domain.Enums
+@model ResultadoTurno
+@{
+    ViewData["Title"] = "Su turno";
+    var tipo = Model.Prioridad switch
+    {
+        PrioridadTurno.Alta => "Atención prioritaria",
+        PrioridadTurno.Preferencial => "Cliente preferencial",
+        _ => "Atención normal"
+    };
+}
+
+<div class="ticket">
+    <div class="ticket-marca">TurnoBank</div>
+    <div class="ticket-etiqueta">Su turno es</div>
+    <div class="ticket-numero">@Model.Numero</div>
+    <div class="ticket-linea">@Model.Servicio</div>
+    <div class="ticket-linea">@Model.Sucursal</div>
+    <div class="ticket-linea">@Model.FechaCreacion.ToString("dd/MM/yyyy hh:mm tt")</div>
+    <div class="ticket-linea">@tipo</div>
+    <div class="ticket-espera">Personas delante de usted: <strong>@Model.PersonasDelante</strong></div>
+    <div class="ticket-pie">Espere a que su número sea llamado</div>
+</div>
+
+<div class="kiosko-acciones no-imprimir">
+    <button type="button" class="kiosko-accion" onclick="window.print()">Imprimir comprobante</button>
+    <a class="kiosko-accion kiosko-accion-secundaria" asp-action="Index">Finalizar</a>
+</div>
+
+@section Scripts {
+    <script>
+        // Vuelve a la pantalla inicial tras 60 segundos de inactividad
+        setTimeout(function () { window.location.href = '@Url.Action("Index", "Kiosko")'; }, 60000);
+    </script>
+}

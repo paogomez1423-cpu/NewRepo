@@ -2,6 +2,5 @@
   <Project Path="TurnoBank.Application/TurnoBank.Application.csproj" />
   <Project Path="TurnoBank.Domain/TurnoBank.Domain.csproj" />
   <Project Path="TurnoBank.Infrastructure/TurnoBank.Infrastructure.csproj" />
-  <Project Path="TurnoBank.Kiosko/TurnoBank.Kiosko.csproj" />
   <Project Path="TurnoBank.Portal/TurnoBank.Portal.csproj" />
 </Solution>

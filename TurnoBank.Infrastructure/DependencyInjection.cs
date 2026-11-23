@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TurnoBank.Application.Interfaces;
 using TurnoBank.Infrastructure.Data;
 
 namespace TurnoBank.Infrastructure;
@@ -11,6 +12,8 @@ public static class DependencyInjection
     {
         services.AddDbContext<TurnoBankDbContext>(o =>
             o.UseSqlServer(connectionString));
+        services.AddScoped<IAppDbContext>(sp =>
+            sp.GetRequiredService<TurnoBankDbContext>());
         return services;
     }
 }

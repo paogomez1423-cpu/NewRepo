@@ -1,0 +1,37 @@
+﻿@using TurnoBank.Application.Models
+@using TurnoBank.Domain.Enums
+@model List<HistorialItemDto>
+@{
+    ViewData["Title"] = "Historial";
+    string Texto(EstadoTurno e) => e switch
+    {
+        EstadoTurno.EnEspera => "En espera",
+        EstadoTurno.Llamado => "Llamado",
+        EstadoTurno.EnAtencion => "En atención",
+        EstadoTurno.Finalizado => "Finalizado",
+        EstadoTurno.Cancelado => "Cancelado",
+        _ => "Ausente"
+    };
+}
+
+<h1 class="h3 mb-3">Historial de turnos</h1>
+<table class="table table-striped">
+    <thead><tr><th>Turno</th><th>Servicio</th><th>Sucursal</th><th>Estado</th><th>Fecha</th></tr></thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.Numero</td>
+                <td>@h.Servicio</td>
+                <td>@h.Sucursal</td>
+                <td>@Texto(h.Estado)</td>
+                <td>@h.Fecha.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="text-muted">Aún no tienes turnos.</td></tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Index">&larr; Mis turnos</a>

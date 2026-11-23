@@ -1,0 +1,60 @@
+﻿@using TurnoBank.Application.Models
+@model ClienteDto?
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+@if (Model is null)
+{
+    <div class="alert alert-warning">No se encontró el perfil de cliente de esta cuenta.</div>
+}
+else
+{
+    <h1 class="h3 mb-1">Hola, @Model.Nombre</h1>
+    <p class="text-muted">Cédula: @Model.Cedula</p>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5">Pedir turno</h2>
+                    <p class="text-muted">Elija sucursal y servicio y obtenga su turno al instante.</p>
+                    <a asp-controller="Turnos" asp-action="Nuevo" class="btn btn-primary mt-auto">Pedir turno</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5">Mis turnos</h2>
+                    <p class="text-muted">Vea sus turnos activos y cuántas personas tiene delante.</p>
+                    <a asp-controller="Turnos" asp-action="Index" class="btn btn-primary mt-auto">Ver turnos</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5">Citas</h2>
+                    <p class="text-muted">Reserve una cita con anticipación o consulte y cancele las que ya tiene.</p>
+                    <div class="mt-auto d-flex gap-2">
+                        <a asp-controller="Citas" asp-action="Index" class="btn btn-primary">Mis citas</a>
+                        <a asp-controller="Citas" asp-action="Nueva" class="btn btn-outline-primary">Reservar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5">Historial</h2>
+                    <p class="text-muted">Consulte los turnos que ya atendió o canceló.</p>
+                    <a asp-controller="Turnos" asp-action="Historial" class="btn btn-primary mt-auto">Ver historial</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

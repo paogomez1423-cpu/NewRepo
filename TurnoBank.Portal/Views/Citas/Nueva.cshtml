@@ -1,0 +1,121 @@
+﻿@model List<TurnoBank.Application.Models.OpcionDto>
+@{
+    ViewData["Title"] = "Reservar cita";
+}
+
+<h2 class="mb-3">Reservar cita</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Reservar" method="post" class="card p-4" style="max-width:560px">
+    <div class="mb-3">
+        <label class="form-label">Sucursal</label>
+        <select id="sucursal" name="sucursalId" class="form-select" required>
+            <option value="">Seleccione...</option>
+            @foreach (var s in Model)
+            {
+                <option value="@s.Id">@s.Nombre</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Servicio</label>
+        <select id="servicio" name="servicioId" class="form-select" disabled required>
+            <option value="">Seleccione...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Fecha</label>
+        <input id="fecha" name="fecha" type="date" class="form-control" disabled required />
+        <div class="form-text">Puede reservar con al menos 1 hora y hasta 30 días de anticipación (lunes a viernes).</div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Hora</label>
+        <select id="hora" name="hora" class="form-select" disabled required>
+            <option value="">Seleccione...</option>
+        </select>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button id="confirmar" type="submit" class="btn btn-primary" disabled>Confirmar cita</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+    </div>
+</form>
+
+<script>
+    (function() {
+        const urlServicios = '@Url.Action("Servicios", "Citas")';
+        const urlHorarios = '@Url.Action("Horarios", "Citas")';
+
+        const suc = document.getElementById('sucursal');
+        const ser = document.getElementById('servicio');
+        const fec = document.getElementById('fecha');
+        const hor = document.getElementById('hora');
+        const btn = document.getElementById('confirmar');
+
+        function fmt(d) {
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        const hoy = new Date();
+        const max = new Date();
+        max.setDate(max.getDate() + 30);
+        fec.min = fmt(hoy);
+        fec.max = fmt(max);
+
+        function reset(sel, texto) {
+            sel.innerHTML = '<option value="">' + texto + '</option>';
+            sel.disabled = true;
+        }
+
+        function actualizarBoton() {
+            btn.disabled = !(suc.value && ser.value && fec.value && hor.value);
+        }
+
+        suc.addEventListener('change', async function() {
+            reset(ser, 'Seleccione...');
+            reset(hor, 'Seleccione...');
+            fec.value = '';
+            fec.disabled = true;
+            actualizarBoton();
+            if (!suc.value) return;
+
+            const r = await fetch(urlServicios + '?sucursalId=' + suc.value);
+            const data = await r.json();
+            ser.innerHTML = '<option value="">Seleccione...</option>' +
+                data.map(function(s) { return '<option value="' + s.id + '">' + s.nombre + '</option>'; }).join('');
+            ser.disabled = false;
+        });
+
+        ser.addEventListener('change', function() {
+            reset(hor, 'Seleccione...');
+            fec.value = '';
+            fec.disabled = !ser.value;
+            actualizarBoton();
+        });
+
+        fec.addEventListener('change', async function() {
+            reset(hor, 'Cargando...');
+            actualizarBoton();
+            if (!fec.value) { reset(hor, 'Seleccione...'); return; }
+
+            const r = await fetch(urlHorarios + '?sucursalId=' + suc.value + '&servicioId=' + ser.value + '&fecha=' + fec.value);
+            const data = await r.json();
+            if (!data.length) {
+                hor.innerHTML = '<option value="">No hay horarios disponibles ese día</option>';
+                return;
+            }
+            hor.innerHTML = '<option value="">Seleccione...</option>' +
+                data.map(function(h) { return '<option value="' + h + '">' + h + '</option>'; }).join('');
+            hor.disabled = false;
+        });
+
+        hor.addEventListener('change', actualizarBoton);
+    })();
+</script>

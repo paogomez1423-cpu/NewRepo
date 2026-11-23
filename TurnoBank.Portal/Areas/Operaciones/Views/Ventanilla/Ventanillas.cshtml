@@ -1,0 +1,15 @@
+﻿@using TurnoBank.Application.Models
+@model List<VentanillaDto>
+@{
+    ViewData["Title"] = "Ventanillas";
+    var sucursal = (SucursalDto)ViewBag.Sucursal;
+}
+
+<h1 class="h3 mb-4">@sucursal.Nombre: seleccione su ventanilla</h1>
+<div class="list-group">
+    @foreach (var v in Model)
+    {
+        <a class="list-group-item list-group-item-action py-3" asp-action="Panel" asp-route-id="@v.Id">@v.Nombre</a>
+    }
+</div>
+<a class="btn btn-link mt-3" asp-action="Index">&larr; Cambiar sucursal</a>

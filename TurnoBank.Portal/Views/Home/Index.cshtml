@@ -1,8 +1,42 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using TurnoBank.Application.Models
+@model ClienteDto?
+@{
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (Model is null)
+{
+    <div class="alert alert-warning">No se encontró el perfil de cliente de esta cuenta.</div>
+}
+else
+{
+    <h1 class="h3 mb-1">Hola, @Model.Nombre</h1>
+    <p class="text-muted">Cédula: @Model.Cedula</p>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Solicitar turno</h2>
+                    <a class="btn btn-primary" asp-controller="Turnos" asp-action="Nuevo">Pedir turno</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Mis turnos</h2>
+                    <a class="btn btn-outline-primary" asp-controller="Turnos" asp-action="Index">Ver turnos y posición</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Historial</h2>
+                    <a class="btn btn-outline-primary" asp-controller="Turnos" asp-action="Historial">Ver historial</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
