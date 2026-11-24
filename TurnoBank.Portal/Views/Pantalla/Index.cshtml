@@ -1,0 +1,189 @@
+﻿@model TurnoBank.Application.Models.PantallaDto
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Llamados - @Model.Sucursal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+            body {
+                background: #0a2540;
+                color: #fff;
+                min-height: 100vh;
+            }
+
+            .actual {
+                background: #fff;
+                color: #0a2540;
+                border-radius: 1rem;
+                padding: 2rem;
+                text-align: center;
+            }
+
+                .actual .num {
+                    font-size: 7rem;
+                    font-weight: 800;
+                    line-height: 1;
+                }
+
+                .actual .vent {
+                    font-size: 2.5rem;
+                    font-weight: 600;
+                }
+
+                .actual .serv {
+                    font-size: 1.4rem;
+                    color: #5b6b7c;
+                }
+
+            .flash {
+                animation: parpadeo 1s ease-in-out 5;
+            }
+
+            @@keyframes parpadeo {
+                50% {
+                    background: #ffc107;
+                }
+            }
+
+            .otro {
+                background: rgba(255,255,255,.1);
+                border-radius: .75rem;
+                padding: .75rem 1.25rem;
+                margin-bottom: .75rem;
+            }
+
+                .otro .num {
+                    font-size: 2rem;
+                    font-weight: 700;
+                }
+
+            .sig {
+                display: inline-block;
+                background: rgba(255,255,255,.15);
+                border-radius: .5rem;
+                padding: .35rem .9rem;
+                margin: .25rem;
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <div class="h2 m-0">TurnoBank</div>
+                <div class="fs-5 opacity-75">@Model.Sucursal</div>
+            </div>
+            <div class="text-end">
+                <div id="reloj" class="display-6"></div>
+                <button id="btnVoz" type="button" class="btn btn-sm btn-outline-light mt-1">Activar voz</button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div id="actual" class="actual">
+                    <div class="serv">Sin llamados por el momento</div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <h3 class="mb-3">Otros llamados</h3>
+                <div id="otros"></div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="mb-2">Próximos turnos <span id="total" class="badge bg-light text-dark"></span></h3>
+            <div id="siguientes"></div>
+        </div>
+    </div>
+
+    <script>
+            (function() {
+                var sucursalId = @ViewBag.SucursalId;
+                var url = '@Url.Action("Datos", "Pantalla")' + '?sucursalId=' + sucursalId;
+                var vozActiva = false;
+                var ultimaClave = null;
+
+                function esc(t) {
+                    var d = document.createElement('div');
+                    d.textContent = t == null ? '' : t;
+                    return d.innerHTML;
+                }
+
+                function hablar(l) {
+                    if (!vozActiva || !window.speechSynthesis) return;
+                    var texto = 'Turno ' + l.numero.split('').join(' ') + ', ' + l.ventanilla;
+                    var u = new SpeechSynthesisUtterance(texto);
+                    u.lang = 'es-ES';
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(u);
+                }
+
+                function pintar(d) {
+                    var actual = document.getElementById('actual');
+                    var otros = document.getElementById('otros');
+                    var sig = document.getElementById('siguientes');
+
+                    document.getElementById('total').textContent = d.totalEnEspera + ' en espera';
+
+                    if (!d.llamados.length) {
+                        actual.className = 'actual';
+                        actual.innerHTML = '<div class="serv">Sin llamados por el momento</div>';
+                        otros.innerHTML = '';
+                        ultimaClave = null;
+                    } else {
+                        var l = d.llamados[0];
+                        var clave = l.numero + '|' + l.llamados;
+                        var cambio = ultimaClave !== null && clave !== ultimaClave;
+                        actual.className = 'actual' + (cambio ? ' flash' : '');
+                        actual.innerHTML =
+                            '<div class="serv">' + esc(l.estado) + '</div>' +
+                            '<div class="num">' + esc(l.numero) + '</div>' +
+                            '<div class="vent">' + esc(l.ventanilla) + '</div>' +
+                            '<div class="serv">' + esc(l.servicio) + '</div>';
+                        if (cambio) hablar(l);
+                        ultimaClave = clave;
+
+                        otros.innerHTML = d.llamados.slice(1).map(function(x) {
+                            return '<div class="otro d-flex justify-content-between align-items-center">' +
+                                '<span class="num">' + esc(x.numero) + '</span>' +
+                                '<span class="fs-5">' + esc(x.ventanilla) + '</span></div>';
+                        }).join('');
+                    }
+
+                    sig.innerHTML = d.siguientes.length
+                        ? d.siguientes.map(function(n) { return '<span class="sig">' + esc(n) + '</span>'; }).join('')
+                        : '<span class="opacity-75">No hay turnos en espera.</span>';
+                }
+
+                async function cargar() {
+                    try {
+                        var r = await fetch(url, { cache: 'no-store' });
+                        if (r.ok) pintar(await r.json());
+                    } catch (e) { /* se reintenta en el próximo ciclo */ }
+                }
+
+                document.getElementById('btnVoz').addEventListener('click', function() {
+                    vozActiva = !vozActiva;
+                    this.textContent = vozActiva ? 'Desactivar voz' : 'Activar voz';
+                });
+
+                function reloj() {
+                    document.getElementById('reloj').textContent = new Date().toLocaleTimeString('es-DO');
+                }
+
+                reloj();
+                setInterval(reloj, 1000);
+                cargar();
+                setInterval(cargar, 3000);
+            })();
+    </script>
+</body>
+</html>

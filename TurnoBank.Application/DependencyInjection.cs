@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<IClienteService, ClienteService>();
         services.AddScoped<IMisTurnosService, MisTurnosService>();
         services.AddScoped<ICitaService, CitaService>();
+        services.AddScoped<IPantallaService, PantallaService>();
         return services;
     }
 }

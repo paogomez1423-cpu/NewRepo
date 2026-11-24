@@ -34,3 +34,8 @@
         setTimeout(function () { window.location.href = '@Url.Action("Index", "Kiosko")'; }, 60000);
     </script>
 }
+<div class="d-flex justify-content-center gap-3 mt-4 d-print-none">
+    <button type="button" class="btn btn-outline-secondary btn-lg" onclick="window.print()">Imprimir</button>
+    <a asp-area="Kiosko" asp-controller="Kiosko" asp-action="Index" class="btn btn-primary btn-lg">Nuevo turno</a>
+    <a asp-area="" asp-controller="Cuenta" asp-action="Login" class="btn btn-outline-primary btn-lg">Ir al inicio</a>
+</div>

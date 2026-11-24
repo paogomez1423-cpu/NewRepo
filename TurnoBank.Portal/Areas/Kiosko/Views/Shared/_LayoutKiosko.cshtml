@@ -8,7 +8,12 @@
     <link rel="stylesheet" href="~/css/kiosko.css" asp-append-version="true" />
 </head>
 <body class="kiosko">
-    <header class="kiosko-encabezado no-imprimir">TurnoBank</header>
+    <header class="kiosko-encabezado no-imprimir"
+            style="display:flex; justify-content:space-between; align-items:center;">
+        <span>TurnoBank</span>
+        <a asp-area="" asp-controller="Cuenta" asp-action="Login"
+           class="btn btn-outline-light">Ir al inicio</a>
+    </header>
     <main class="kiosko-contenido">
         @RenderBody()
     </main>
