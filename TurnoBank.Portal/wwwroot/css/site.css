@@ -30,7 +30,7 @@ body {
   text-align: start;
 }
 .logo-nav {
-    height: 40px;
+    height: 65px;
     width: auto;
 }
 
@@ -63,4 +63,9 @@ main {
 main {
     position: relative;
     z-index: 1;
+}
+.logo-login {
+    max-width: 260px;
+    width: 100%;
+    height: auto;
 }

@@ -1,0 +1,19 @@
+﻿@model Sucursal
+@{
+    ViewData["Title"] = "Nueva sucursal";
+}
+
+<h2 class="mb-3">Nueva sucursal</h2>
+<div class="card shadow-sm" style="max-width:640px">
+    <div class="card-body">
+        <form asp-action="Crear" method="post">
+            <partial name="_Formulario" model="Model" />
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

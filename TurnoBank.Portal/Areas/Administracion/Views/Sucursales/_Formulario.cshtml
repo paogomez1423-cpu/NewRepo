@@ -1,0 +1,30 @@
+﻿@model Sucursal
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label">Nombre</label>
+    <input asp-for="Nombre" class="form-control" maxlength="100" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Direccion" class="form-label">Dirección</label>
+    <input asp-for="Direccion" class="form-control" maxlength="200" />
+    <span asp-validation-for="Direccion" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-6 mb-3">
+        <label asp-for="HoraApertura" class="form-label">Hora de apertura</label>
+        <input asp-for="HoraApertura" type="time" class="form-control" />
+        <span asp-validation-for="HoraApertura" class="text-danger"></span>
+    </div>
+    <div class="col-6 mb-3">
+        <label asp-for="HoraCierre" class="form-label">Hora de cierre</label>
+        <input asp-for="HoraCierre" type="time" class="form-control" />
+        <span asp-validation-for="HoraCierre" class="text-danger"></span>
+    </div>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Activa" class="form-check-input" />
+    <label asp-for="Activa" class="form-check-label">Sucursal activa</label>
+</div>

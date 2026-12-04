@@ -16,6 +16,10 @@
             </span>
 
             <form asp-area="" asp-controller="Cuenta" asp-action="Salir" method="post" class="m-0 d-flex align-items-center">
+                @if (User.IsInRole("Administrador"))
+                {
+                    <a class="btn btn-outline-light btn-sm me-3" asp-area="Administracion" asp-controller="Panel" asp-action="Index">Administración</a>
+                }
                 <span class="text-white me-3">@User.Identity?.Name</span>
                 <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
             </form>

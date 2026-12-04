@@ -11,4 +11,8 @@
     <ProjectReference Include="..\TurnoBank.Infrastructure\TurnoBank.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Areas\Administracion\Views\Ventanillas\" />
+  </ItemGroup>
+
 </Project>

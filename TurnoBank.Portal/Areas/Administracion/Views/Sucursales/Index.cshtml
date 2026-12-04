@@ -1,0 +1,56 @@
+﻿@model IEnumerable<Sucursal>
+@{
+    ViewData["Title"] = "Sucursales";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Sucursales</h2>
+    <a class="btn btn-primary" asp-action="Crear">Nueva sucursal</a>
+</div>
+
+<div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Nombre</th>
+                <th>Dirección</th>
+                <th>Horario</th>
+                <th class="text-center">Ventanillas</th>
+                <th class="text-center">Servicios</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Nombre</td>
+                    <td>@s.Direccion</td>
+                    <td>@s.HoraApertura.ToString("HH:mm") – @s.HoraCierre.ToString("HH:mm")</td>
+                    <td class="text-center">@s.Ventanillas.Count</td>
+                    <td class="text-center">@s.Servicios.Count(x => x.Activo)</td>
+                    <td>
+                        @if (s.Activa)
+                        {
+                            <span class="badge bg-success">Activa</span>
+                        }
+                        else
+                        {
+
+                            <span class="badge bg-secondary">Inactiva</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@s.Id">Editar</a>
+                        <form asp-action="CambiarEstado" asp-route-id="@s.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm @(s.Activa ? "btn-outline-danger" : "btn-outline-success")">
+                                @(s.Activa ? "Desactivar" : "Activar")
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

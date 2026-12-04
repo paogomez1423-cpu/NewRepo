@@ -1,0 +1,34 @@
+﻿@{
+    ViewData["Title"] = "Panel";
+}
+
+<h2 class="mb-4">Panel del administrador</h2>
+
+<div class="row g-3 mb-4">
+    @foreach (var (titulo, valor) in new[]
+    {
+        ("Sucursales activas", ViewBag.Sucursales),
+        ("Servicios activos", ViewBag.Servicios),
+        ("Ventanillas activas", ViewBag.Ventanillas),
+        ("Empleados activos", ViewBag.Empleados),
+        ("Turnos de hoy", ViewBag.TurnosHoy)
+    })
+    {
+        <div class="col-6 col-md-4 col-lg">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="display-6 fw-bold">@valor</div>
+                    <div class="text-muted">@titulo</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="list-group">
+    <a class="list-group-item list-group-item-action" asp-controller="Sucursales" asp-action="Index">
+        <strong>Sucursales</strong> · crear, editar, activar y desactivar
+    </a>
+    <div class="list-group-item text-muted">Servicios y ventanillas · próximamente</div>
+    <div class="list-group-item text-muted">Empleados y asignación · próximamente</div>
+</div>
